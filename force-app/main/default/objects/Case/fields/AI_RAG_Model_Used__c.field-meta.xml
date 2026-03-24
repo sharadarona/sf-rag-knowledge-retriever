@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AI_RAG_Model_Used__c</fullName>
+    <description>Stores the LLM model name used by the RAG Gateway to generate the answer (e.g. gpt-4o-mini, gpt-4o). Populated automatically by RAGGatewayQueueable from the model_used field in the gateway JSON response. Used for cost tracking and audit.</description>
+    <externalId>false</externalId>
+    <label>AI RAG Model Used</label>
+    <length>100</length>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

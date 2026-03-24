@@ -1,0 +1,6 @@
+.sf/
+.sfdx/
+deploy.sh
+README.md
+sfdx-project.json
+.forceignore

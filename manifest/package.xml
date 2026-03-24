@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+
+    <!-- Apex Classes (2) -->
+    <types>
+        <members>RAGGatewayQueueable</members>
+        <members>RAGGatewayQueueableTest</members>
+        <name>ApexClass</name>
+    </types>
+
+    <!-- Custom Fields on Case (4) -->
+    <types>
+        <members>Case.AI_RAG_Answer__c</members>
+        <members>Case.AI_RAG_Model_Used__c</members>
+        <members>Case.AI_RAG_Cache_Status__c</members>
+        <members>Case.AI_RAG_Generated_At__c</members>
+        <name>CustomField</name>
+    </types>
+
+    <!-- Record-Triggered Flow (1) -->
+    <types>
+        <members>Case_RAG_Answer_On_Create</members>
+        <name>Flow</name>
+    </types>
+
+    <!-- Named Credential (1) -->
+    <types>
+        <members>RAG_AI_Gateway</members>
+        <name>NamedCredential</name>
+    </types>
+
+    <!-- Permission Set (1) -->
+    <types>
+        <members>RAG_AI_Answer_Access</members>
+        <name>PermissionSet</name>
+    </types>
+
+    <version>60.0</version>
+</Package>

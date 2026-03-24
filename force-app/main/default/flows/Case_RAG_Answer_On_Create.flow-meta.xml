@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Calls RAGGatewayQueueable.queryRAG() which enqueues a Queueable job. The Queueable makes the HTTP callout to the RAG Gateway and writes the answer back to Case.AI_RAG_Answer__c. The Flow does not wait for the result — it is fully async.</description>
+        <name>Call_RAG_Gateway_Queueable</name>
+        <label>Enqueue RAG Gateway Query</label>
+        <locationX>176</locationX>
+        <locationY>290</locationY>
+        <actionName>RAGGatewayQueueable</actionName>
+        <actionType>apex</actionType>
+        <faultConnector>
+            <targetReference>Handle_Flow_Fault</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>caseId</name>
+            <value>
+                <elementReference>varCaseId</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>question</name>
+            <value>
+                <elementReference>varQuestion</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>domain</name>
+            <value>
+                <elementReference>varDomain</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>RAGGatewayQueueable</nameSegment>
+    </actionCalls>
+    <apiVersion>60.0</apiVersion>
+    <assignments>
+        <description>Populates the three primitive input variables from the triggering Case record before calling the InvocableMethod.</description>
+        <name>Assign_RAG_Input_Vars</name>
+        <label>Set RAG Input Variables</label>
+        <locationX>176</locationX>
+        <locationY>170</locationY>
+        <assignmentItems>
+            <assignToReference>varCaseId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varQuestion</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.Subject</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varDomain</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>general</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Call_RAG_Gateway_Queueable</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <description>Fault path — absorbs any Apex exception so the Case record save is never blocked. Error is visible in Setup - Apex Jobs and Flow debug logs.</description>
+        <name>Handle_Flow_Fault</name>
+        <label>Handle Fault — Log and Continue</label>
+        <locationX>396</locationX>
+        <locationY>290</locationY>
+        <assignmentItems>
+            <assignToReference>varDomain</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>FAULT_LOGGED</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <description>Triggers RAG AI Answer generation when a new Case is created. Calls RAGGatewayQueueable InvocableMethod to enqueue an async callout to the Enterprise RAG Gateway (LangGraph + Pinecone + Redis + OpenAI).</description>
+    <label>Case RAG Answer - On Create</label>
+    <processType>AutoLaunchedFlow</processType>
+    <runInMode>SystemModeWithoutSharing</runInMode>
+    <start>
+        <locationX>176</locationX>
+        <locationY>50</locationY>
+        <connector>
+            <targetReference>Assign_RAG_Input_Vars</targetReference>
+        </connector>
+        <filterLogic>1</filterLogic>
+        <filters>
+            <field>AI_RAG_Answer__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <object>Case</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <description>Case ID to pass to RAGGatewayQueueable as @InvocableVariable caseId.</description>
+        <name>varCaseId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Knowledge domain to pass to RAGGatewayQueueable as @InvocableVariable domain (billing | technical | general).</description>
+        <name>varDomain</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <description>Question to pass to RAGGatewayQueueable as @InvocableVariable question. Populated from Case Subject.</description>
+        <name>varQuestion</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
